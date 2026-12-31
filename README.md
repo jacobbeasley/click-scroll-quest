@@ -1,5 +1,7 @@
 # Click & Scroll Quest 🖱️💻
 
+![Gameplay Demo](./assets/demo.gif)
+
 An 8-bit retro RPG computer-basics adventure PWA for ages 4–9!
 
 **[▶ Play Now on GitHub Pages](https://jacobbeasley.github.io/click-scroll-quest/)**
