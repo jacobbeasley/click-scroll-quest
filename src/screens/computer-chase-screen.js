@@ -268,14 +268,14 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
     if (currentTask.kind === "scroll") {
       taskStage.innerHTML = `
         <div id="scrollBox" style="height:145px;overflow-y:auto;background:#fff;border:3px solid #1b2a4a;border-radius:10px;padding:12px;text-align:left;font-size:14px;line-height:1.6;">
-          <p><strong>📜 Welcome to Scroll Mountain!</strong></p>
+          <p><strong>${esc(currentTask.scrollTitle || "📜 Welcome to Scroll Mountain!")}</strong></p>
           <p>Keep scrolling down using your mouse wheel, trackpad, or finger...</p>
-          <p>🐻 Fun fact: Bears really love hamburgers and honey!</p>
+          <p>${esc(currentTask.scrollFact || "🐻 Fun fact: Bears really love hamburgers and honey!")}</p>
           <p>🚀 Almost there... keep scrolling down!</p>
           <p>🌈 You're doing great! Just a little farther...</p>
           <p style="text-align:center;margin:18px 0 8px;">
             <a href="#escape" id="escapeLink" style="display:inline-block;background:#10b981;color:#fff;font-family:var(--font-mono);font-weight:900;padding:10px 18px;border-radius:10px;text-decoration:underline;border:3px solid #1b2a4a;">
-              ✨ CLICK THIS ESCAPE LINK →
+              ${esc(currentTask.scrollLink || "✨ CLICK THIS ESCAPE LINK →")}
             </a>
           </p>
         </div>
@@ -318,9 +318,9 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
       taskStage.innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
           <label style="display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:18px;font-weight:900;cursor:pointer;">
-            <input type="checkbox" id="chkHero" style="width:24px;height:24px;" /> I am a Hero!
+            <input type="checkbox" id="chkHero" style="width:24px;height:24px;" /> ${esc(currentTask.checkLabel || "I am a Hero!")}
           </label>
-          <button type="button" class="btn btn-primary" id="btnChkGo">Continue ▶</button>
+          <button type="button" class="btn btn-primary" id="btnChkGo">${esc(currentTask.checkBtn || "Continue ▶")}</button>
         </div>
       `;
       taskStage.querySelector("#btnChkGo").addEventListener("click", () => {
@@ -331,13 +331,16 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
     }
 
     if (currentTask.kind === "dropdown") {
+      const opts = currentTask.options || [
+        { v: "Apple", l: "🍎 Apple" },
+        { v: "Pizza", l: "🍕 Pizza" },
+        { v: "Ice Cream", l: "🍦 Ice Cream" }
+      ];
       taskStage.innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
           <select id="selSnack" class="pixel-input" style="font-size:18px;padding:10px 14px;min-width:220px;">
-            <option value="">-- Pick a Snack --</option>
-            <option value="Apple">🍎 Apple</option>
-            <option value="Pizza">🍕 Pizza</option>
-            <option value="Ice Cream">🍦 Ice Cream</option>
+            <option value="">${esc(currentTask.placeholder || "-- Pick One --")}</option>
+            ${opts.map((o) => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join("")}
           </select>
         </div>
       `;
@@ -352,10 +355,10 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
     taskStage.innerHTML = `
       <div style="background:#fff;border:3px solid #1b2a4a;border-radius:12px;padding:12px;max-width:340px;margin:0 auto;box-shadow:0 5px 0 #1b2a4a;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-bottom:10px;">
-          <strong style="font-family:var(--font-mono);font-size:13px;">🔔 Silly Pop-Up Ad</strong>
+          <strong style="font-family:var(--font-mono);font-size:13px;">${esc(currentTask.popupTitle || "🔔 Silly Pop-Up Ad")}</strong>
           <button type="button" class="btn btn-danger btn-sm" id="btnClosePop" aria-label="Close">✕</button>
         </div>
-        <button type="button" class="btn btn-gold" id="btnTrickAd" style="width:100%;justify-content:center;font-size:15px;">🍌 CLICK FOR 1000 BANANAS!</button>
+        <button type="button" class="btn btn-gold" id="btnTrickAd" style="width:100%;justify-content:center;font-size:15px;">${esc(currentTask.popupAd || "🍌 CLICK FOR 1000 BANANAS!")}</button>
       </div>
     `;
     taskStage.querySelector("#btnClosePop").addEventListener("click", () => completeTask());

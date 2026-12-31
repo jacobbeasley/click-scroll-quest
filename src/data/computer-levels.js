@@ -24,31 +24,150 @@ function makeDefeatQuips(name) {
   ];
 }
 
+function shuffle(arr) {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const _bags = new Map();
+const _lastKey = new Map();
+function drawUnique(bagName, pool, keyFn = (x) => JSON.stringify(x)) {
+  let bag = _bags.get(bagName);
+  if (!bag || bag.length === 0) {
+    bag = shuffle([...pool]);
+    const prev = _lastKey.get(bagName);
+    if (bag.length > 1 && keyFn(bag[bag.length - 1]) === prev) {
+      [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+    }
+    _bags.set(bagName, bag);
+  }
+  const item = bag.pop();
+  _lastKey.set(bagName, keyFn(item));
+  return item;
+}
+
+const CLICK_TARGETS = [
+  { label: "⭐ Gold Star", color: "#f59e0b" },
+  { label: "🍔 Burger Button", color: "#10b981" },
+  { label: "🚀 Rocket Launch", color: "#3b82f6" },
+  { label: "🎈 Red Balloon", color: "#ef4444" },
+  { label: "🍕 Pizza Party", color: "#f97316" },
+  { label: "🌈 Rainbow Door", color: "#8b5cf6" },
+  { label: "🐢 Turbo Turtle", color: "#14b8a6" },
+  { label: "🎸 Music Note", color: "#ec4899" },
+  { label: "🦋 Blue Butterfly", color: "#0ea5e9" },
+  { label: "🍪 Cookie Jar", color: "#d97706" },
+  { label: "👑 Royal Crown", color: "#eab308" },
+  { label: "🦖 Dino Dash", color: "#22c55e" }
+];
+
+const DBLCLICK_FOLDERS = [
+  "📁 Secret Map", "📁 Burger Recipe", "📁 Escape Key", "📁 Space Blueprint",
+  "📁 Puppy Photos", "📁 Magic Spells", "📁 Treasure Clues", "📁 Cartoon Music",
+  "📁 Dino Stickers", "📁 Superhero Plans"
+];
+
+const DRAG_PAIRS = [
+  { item: "🔑", itemLabel: "Golden Key", zone: "🔒", zoneLabel: "Treasure Lock" },
+  { item: "🍔", itemLabel: "Cheeseburger", zone: "🍽️", zoneLabel: "Dinner Plate" },
+  { item: "🦴", itemLabel: "Puppy Bone", zone: "🐶", zoneLabel: "Happy Puppy" },
+  { item: "✉️", itemLabel: "Secret Letter", zone: "📬", zoneLabel: "Mailbox" },
+  { item: "📚", itemLabel: "Story Book", zone: "🎒", zoneLabel: "Backpack" },
+  { item: "🌰", itemLabel: "Crunchy Acorn", zone: "🐿️", zoneLabel: "Squirrel" },
+  { item: "🍕", itemLabel: "Pizza Slice", zone: "📦", zoneLabel: "Pizza Box" },
+  { item: "🚀", itemLabel: "Mini Rocket", zone: "🌙", zoneLabel: "Glowing Moon" },
+  { item: "🐟", itemLabel: "Fresh Fish", zone: "🐧", zoneLabel: "Penguin" },
+  { item: "🌱", itemLabel: "Little Sprout", zone: "🪴", zoneLabel: "Flower Pot" },
+  { item: "🎟️", itemLabel: "Gold Ticket", zone: "🚂", zoneLabel: "Express Train" },
+  { item: "👑", itemLabel: "Shiny Crown", zone: "🏰", zoneLabel: "Royal Castle" }
+];
+
+const BACKSPACE_FIXES = [
+  { broken: "burgerZZZ", clean: "burger" },
+  { broken: "pizzaQQQ", clean: "pizza" },
+  { broken: "happyXXX", clean: "happy" },
+  { broken: "cat123", clean: "cat" },
+  { broken: "dog999", clean: "dog" },
+  { broken: "star###", clean: "star" },
+  { broken: "rocket!!", clean: "rocket" },
+  { broken: "cookie00", clean: "cookie" },
+  { broken: "puppyVVV", clean: "puppy" },
+  { broken: "appleKKK", clean: "apple" },
+  { broken: "tiger888", clean: "tiger" },
+  { broken: "cloudJJJ", clean: "cloud" },
+  { broken: "music777", clean: "music" },
+  { broken: "robotWWW", clean: "robot" },
+  { broken: "magic555", clean: "magic" },
+  { broken: "sunnyBBB", clean: "sunny" },
+  { broken: "trainPPP", clean: "train" },
+  { broken: "candyMMM", clean: "candy" }
+];
+
+const TYPE_PHRASES = [
+  "red dog", "big cat", "go fast", "fun day", "hot sun", "blue sky",
+  "run now", "top hat", "cold ice", "pink pig", "green frog", "gold star",
+  "fast car", "tall tree", "soft bed", "sweet cake", "loud drum", "tiny bug",
+  "cool kid", "jump high", "good job", "best pal", "warm soup", "wild lion"
+];
+
+const SCROLL_THEMES = [
+  { title: "📜 Welcome to Scroll Mountain!", line1: "🐻 Fun fact: Bears really love hamburgers and honey!", link: "✨ CLICK THIS ESCAPE LINK →" },
+  { title: "🌊 Deep Sea Scroll Trench!", line1: "🐙 Fun fact: Octopuses have THREE hearts!", link: "🐚 OPEN THE SUBMARINE HATCH →" },
+  { title: "🚀 Rocket Launch Checklist!", line1: "🪐 Fun fact: Saturn's rings are made of sparkling ice!", link: "⭐ BLAST OFF TO SAFETY →" },
+  { title: "🦕 Dinosaur Valley Log!", line1: "🦖 Fun fact: Some dinosaurs had colorful feathers!", link: "🌴 CROSS THE JUNGLE BRIDGE →" },
+  { title: "🍕 Secret Pizza Menu!", line1: "🧀 Fun fact: Melting cheese stretches super far!", link: "🎉 GRAB THE GOLDEN SLICE →" },
+  { title: "🏰 Castle Tower Stairs!", line1: "🐉 Fun fact: Friendly dragons love bedtime stories!", link: "🔑 UNLOCK THE CASTLE GATE →" }
+];
+
+const CHECKBOX_TASKS = [
+  { label: "I am a Hero!", btn: "Continue ▶" },
+  { label: "Pack my Backpack!", btn: "Ready to Go ▶" },
+  { label: "Buckle Seatbelt!", btn: "Launch ▶" },
+  { label: "Turn on Flashlight!", btn: "Enter Cave ▶" },
+  { label: "Put on Running Shoes!", btn: "Dash Away ▶" },
+  { label: "I love Adventures!", btn: "Unlock Door ▶" }
+];
+
+const DROPDOWN_SETS = [
+  { placeholder: "-- Pick a Snack --", options: [{ v: "Apple", l: "🍎 Apple" }, { v: "Pizza", l: "🍕 Pizza" }, { v: "Ice Cream", l: "🍦 Ice Cream" }, { v: "Taco", l: "🌮 Taco" }] },
+  { placeholder: "-- Pick a Pet --", options: [{ v: "Puppy", l: "🐶 Puppy" }, { v: "Kitten", l: "🐱 Kitten" }, { v: "Turtle", l: "🐢 Turtle" }, { v: "Bunny", l: "🐰 Bunny" }] },
+  { placeholder: "-- Pick a Ride --", options: [{ v: "Rocket", l: "🚀 Rocket" }, { v: "Train", l: "🚂 Train" }, { v: "Bike", l: "🚲 Bike" }, { v: "Sailboat", l: "⛵ Sailboat" }] }
+];
+
+const POPUP_ADS = [
+  { title: "🔔 Silly Pop-Up Ad", ad: "🍌 CLICK FOR 1000 BANANAS!" },
+  { title: "📢 Wacky Alert!", ad: "🧦 FREE GIANT SQUEAKY SOCKS!" },
+  { title: "🎪 Trick Window!", ad: "🦆 ADOPT 500 RUBBER DUCKS!" },
+  { title: "⚡ Spam-O-Matic!", ad: "🧀 WIN A CHEESE HELICOPTER!" },
+  { title: "🎈 Distraction Box!", ad: "🦖 TEACH A T-REX TO ROLLERSKATE!" },
+  { title: "🚨 Goofy Pop-Up!", ad: "🍕 INFINITE PICKLE PIZZA!" }
+];
+
 export function generateComputerTask(levelId) {
   const effective =
     levelId === "combo"
-      ? ["click", "dblclick", "dragdrop", "scroll", "textbox", "browser"][Math.floor(Math.random() * 6)]
+      ? drawUnique("combo_kind", ["click", "dblclick", "dragdrop", "scroll", "textbox", "browser"], (x) => x)
       : levelId;
 
   if (effective === "click") {
-    const targets = [
-      { label: "⭐ Gold Star", color: "#f59e0b" },
-      { label: "🍔 Burger Button", color: "#10b981" },
-      { label: "🚀 Rocket Launch", color: "#3b82f6" },
-      { label: "🎈 Red Balloon", color: "#ef4444" }
-    ];
-    const target = targets[Math.floor(Math.random() * targets.length)];
+    const target = drawUnique("click", CLICK_TARGETS, (x) => x.label);
+    const others = shuffle(CLICK_TARGETS.filter((t) => t.label !== target.label)).slice(0, 3);
+    const allButtons = shuffle([target, ...others]);
     return {
       kind: "click",
       prompt: `Click the "${target.label}" button!`,
       spoken: `Click the ${target.label.replace(/^[^a-zA-Z]+/, "")} button!`,
       target,
-      allButtons: targets
+      allButtons
     };
   }
 
   if (effective === "dblclick") {
-    const useRight = Math.random() < 0.4;
+    const useRight = Math.random() < 0.38;
     if (useRight) {
       return {
         kind: "rightclick",
@@ -56,8 +175,7 @@ export function generateComputerTask(levelId) {
         spoken: "Right click on the Mystery Chest and choose Open Chest!"
       };
     }
-    const folders = ["📁 Secret Map", "📁 Burger Recipe", "📁 Escape Key"];
-    const name = folders[Math.floor(Math.random() * folders.length)];
+    const name = drawUnique("dblclick", DBLCLICK_FOLDERS, (x) => x);
     return {
       kind: "dblclick",
       prompt: `Double-click "${name}" quickly to open it!`,
@@ -67,12 +185,7 @@ export function generateComputerTask(levelId) {
   }
 
   if (effective === "dragdrop") {
-    const pairs = [
-      { item: "🔑", itemLabel: "Golden Key", zone: "🔒", zoneLabel: "Treasure Lock" },
-      { item: "🍔", itemLabel: "Cheeseburger", zone: "🍽️", zoneLabel: "Dinner Plate" },
-      { item: "🦴", itemLabel: "Puppy Bone", zone: "🐶", zoneLabel: "Happy Puppy" }
-    ];
-    const p = pairs[Math.floor(Math.random() * pairs.length)];
+    const p = drawUnique("dragdrop", DRAG_PAIRS, (x) => x.itemLabel);
     return {
       kind: "dragdrop",
       prompt: `Drag the ${p.itemLabel} onto the ${p.zoneLabel}!`,
@@ -82,22 +195,21 @@ export function generateComputerTask(levelId) {
   }
 
   if (effective === "scroll") {
+    const st = drawUnique("scroll", SCROLL_THEMES, (x) => x.title);
     return {
       kind: "scroll",
       prompt: "Scroll all the way down the page and click the glowing Escape Link!",
-      spoken: "Scroll down the page and click the glowing Escape Link at the bottom!"
+      spoken: "Scroll down the page and click the glowing Escape Link at the bottom!",
+      scrollTitle: st.title,
+      scrollFact: st.line1,
+      scrollLink: st.link
     };
   }
 
   if (effective === "textbox") {
-    if (Math.random() < 0.5) {
-      const fixes = [
-        { broken: "burgerZZZ", clean: "burger" },
-        { broken: "pizzaQQQ", clean: "pizza" },
-        { broken: "happyXXX", clean: "happy" },
-        { broken: "cat123", clean: "cat" }
-      ];
-      const f = fixes[Math.floor(Math.random() * fixes.length)];
+    const useBackspace = Math.random() < 0.5;
+    if (useBackspace) {
+      const f = drawUnique("backspace", BACKSPACE_FIXES, (x) => x.clean);
       return {
         kind: "backspace",
         prompt: `Use BACKSPACE to fix "${f.broken}" into "${f.clean}", then press Enter!`,
@@ -106,8 +218,7 @@ export function generateComputerTask(levelId) {
         expected: f.clean
       };
     }
-    const phrases = ["red dog", "big cat", "go fast", "fun day", "hot sun"];
-    const target = phrases[Math.floor(Math.random() * phrases.length)];
+    const target = drawUnique("type_space", TYPE_PHRASES, (x) => x);
     return {
       kind: "type_space",
       prompt: `Type "${target}" (use SPACE between words!) and press Enter!`,
@@ -118,27 +229,36 @@ export function generateComputerTask(levelId) {
   }
 
   // Browser UI: checkbox, dropdown, or close popup
-  const sub = Math.floor(Math.random() * 3);
-  if (sub === 0) {
+  const sub = drawUnique("browser_sub", ["checkbox", "dropdown", "popup"], (x) => x);
+  if (sub === "checkbox") {
+    const cb = drawUnique("checkbox", CHECKBOX_TASKS, (x) => x.label);
     return {
       kind: "checkbox",
-      prompt: 'Check the "I am a Hero!" checkbox, then click Continue!',
-      spoken: "Check the box that says I am a Hero, then click Continue!"
+      prompt: `Check the "${cb.label}" checkbox, then click ${cb.btn.replace(" ▶", "")}!`,
+      spoken: `Check the box that says ${cb.label}, then click ${cb.btn.replace(" ▶", "")}!`,
+      checkLabel: cb.label,
+      checkBtn: cb.btn
     };
   }
-  if (sub === 1) {
-    const pick = ["Apple", "Pizza", "Ice Cream"][Math.floor(Math.random() * 3)];
+  if (sub === "dropdown") {
+    const set = drawUnique("dropdown_set", DROPDOWN_SETS, (x) => x.placeholder);
+    const pick = drawUnique("dropdown_" + set.placeholder, set.options, (x) => x.v);
     return {
       kind: "dropdown",
-      prompt: `Open the dropdown menu and pick "${pick}"!`,
-      spoken: `Open the menu and choose ${pick}!`,
-      expected: pick
+      prompt: `Open the dropdown menu and pick "${pick.v}"!`,
+      spoken: `Open the menu and choose ${pick.v}!`,
+      expected: pick.v,
+      placeholder: set.placeholder,
+      options: set.options
     };
   }
+  const pop = drawUnique("popup", POPUP_ADS, (x) => x.title);
   return {
     kind: "popup",
     prompt: 'Close the silly pop-up using the "✕" button (don\'t click the trick ad)!',
-    spoken: "Close the silly pop up by clicking the X button in the corner!"
+    spoken: "Close the silly pop up by clicking the X button in the corner!",
+    popupTitle: pop.title,
+    popupAd: pop.ad
   };
 }
 
