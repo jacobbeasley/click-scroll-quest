@@ -177,29 +177,90 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
     if (currentTask.kind === "dragdrop") {
       taskStage.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-around;gap:16px;padding:10px 0;">
-          <div id="dragItem" draggable="true" style="cursor:grab;user-select:none;background:#fef3c7;border:3px solid #1b2a4a;border-radius:14px;padding:14px 20px;font-size:32px;box-shadow:0 4px 0 #1b2a4a;">
+          <div id="dragItem" style="position:relative;z-index:20;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;background:#fef3c7;border:3px solid #1b2a4a;border-radius:14px;padding:14px 20px;font-size:32px;box-shadow:0 4px 0 #1b2a4a;transition:box-shadow 0.12s;">
             ${currentTask.item}<div style="font-size:12px;font-family:var(--font-mono);font-weight:900;">${esc(currentTask.itemLabel)}</div>
           </div>
           <div style="font-size:24px;font-weight:900;">➔</div>
-          <div id="dropZone" style="background:#dcfce7;border:3px dashed #16a34a;border-radius:14px;padding:16px 22px;font-size:32px;min-width:130px;">
+          <div id="dropZone" style="background:#dcfce7;border:3px dashed #16a34a;border-radius:14px;padding:16px 22px;font-size:32px;min-width:130px;transition:transform 0.12s,background 0.12s;">
             ${currentTask.zone}<div style="font-size:12px;font-family:var(--font-mono);font-weight:900;">Drop Here!</div>
           </div>
         </div>
-        <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Drag with mouse or tap the item then tap the drop box!</div>
+        <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Drag the item onto the drop box (or tap it, then tap the drop box)!</div>
       `;
       let picked = false;
+      let dragging = false;
+      let moved = false;
+      let activePointerId = null;
+      let startX = 0;
+      let startY = 0;
       const item = taskStage.querySelector("#dragItem");
       const zone = taskStage.querySelector("#dropZone");
-      item.addEventListener("dragstart", (e) => { e.dataTransfer?.setData("text/plain", "ok"); });
-      zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.style.background = "#bbf7d0"; });
-      zone.addEventListener("dragleave", () => { zone.style.background = "#dcfce7"; });
-      zone.addEventListener("drop", (e) => { e.preventDefault(); completeTask(); });
-      // Touch/tap friendly fallback
-      item.addEventListener("click", () => {
-        picked = true;
-        gameAudio.playClick();
-        item.style.outline = "4px solid #2563eb";
+
+      function isOverZone(clientX, clientY) {
+        const zr = zone.getBoundingClientRect();
+        const ir = item.getBoundingClientRect();
+        const pad = 14;
+        const ptHit =
+          clientX >= zr.left - pad && clientX <= zr.right + pad &&
+          clientY >= zr.top - pad && clientY <= zr.bottom + pad;
+        const overlap =
+          ir.right >= zr.left - pad && ir.left <= zr.right + pad &&
+          ir.bottom >= zr.top - pad && ir.top <= zr.bottom + pad;
+        return ptHit || overlap;
+      }
+
+      item.addEventListener("pointerdown", (e) => {
+        if (finished) return;
+        e.preventDefault();
+        dragging = true;
+        moved = false;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        item.style.cursor = "grabbing";
+        item.style.zIndex = "50";
+        item.style.boxShadow = "0 10px 18px rgba(27,42,74,0.28)";
+        try { item.setPointerCapture(e.pointerId); } catch (_) {}
       });
+
+      item.addEventListener("pointermove", (e) => {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        item.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+        const over = isOverZone(e.clientX, e.clientY);
+        zone.style.background = over ? "#bbf7d0" : "#dcfce7";
+        zone.style.transform = over ? "scale(1.05)" : "";
+      });
+
+      function endDrag(e) {
+        if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+        dragging = false;
+        activePointerId = null;
+        try { item.releasePointerCapture(e.pointerId); } catch (_) {}
+        const over = moved && isOverZone(e.clientX, e.clientY);
+        item.style.cursor = "grab";
+        item.style.zIndex = "20";
+        item.style.boxShadow = "0 4px 0 #1b2a4a";
+        zone.style.background = "#dcfce7";
+        zone.style.transform = "";
+        if (over) {
+          item.style.transform = "";
+          completeTask();
+          return;
+        }
+        item.style.transform = "";
+        if (!moved) {
+          picked = true;
+          gameAudio.playClick();
+          item.style.outline = "4px solid #2563eb";
+        }
+      }
+
+      item.addEventListener("pointerup", endDrag);
+      item.addEventListener("pointercancel", endDrag);
       zone.addEventListener("click", () => { if (picked) completeTask(); });
       return;
     }
