@@ -1,0 +1,17 @@
+{
+  "id": "/click-scroll-quest/",
+  "name": "Click & Scroll Quest",
+  "short_name": "Click & Scroll",
+  "description": "Learn computer basics—clicking, double-clicking, dragging, scrolling, typing with space & backspace, and browser buttons!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f0e1",
+  "theme_color": "#1b2a4a",
+  "icons": [
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
