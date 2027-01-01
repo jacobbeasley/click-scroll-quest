@@ -139,11 +139,17 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
         </div>
       `;
       let lastTap = 0;
+      let dblDone = false;
       const folder = taskStage.querySelector("#btnDblFolder");
-      folder.addEventListener("dblclick", () => completeTask());
+      const finishDbl = () => {
+        if (dblDone) return;
+        dblDone = true;
+        completeTask();
+      };
+      folder.addEventListener("dblclick", finishDbl);
       folder.addEventListener("click", () => {
         const now = Date.now();
-        if (now - lastTap < 420) completeTask();
+        if (now - lastTap < 420) finishDbl();
         else {
           lastTap = now;
           taskStage.querySelector("#dblHint").textContent = "Nice first click—now click one more time quickly!";
@@ -159,14 +165,14 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
             <button type="button" class="btn btn-gold" id="btnChest" style="font-size:22px;padding:16px 24px;">🧰 Mystery Chest</button>
             <button type="button" class="btn btn-sm" id="btnChestMenuMobile">⋮ Menu</button>
           </div>
-          <div id="ctxMenu" hidden style="background:#fffdf7;border:3px solid #1b2a4a;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:180px;">
+          <div id="ctxMenu" style="display:none;background:#fffdf7;border:3px solid #1b2a4a;border-radius:10px;padding:6px;flex-direction:column;gap:6px;min-width:180px;">
             <button type="button" class="btn btn-sm" id="ctxSilly">🍌 Feed Banana</button>
             <button type="button" class="btn btn-primary btn-sm" id="ctxOpen">✨ Open Chest</button>
           </div>
         </div>
       `;
       const menu = taskStage.querySelector("#ctxMenu");
-      const showMenu = (e) => { e.preventDefault(); gameAudio.playClick(); menu.hidden = false; };
+      const showMenu = (e) => { e.preventDefault(); gameAudio.playClick(); menu.style.display = "flex"; };
       taskStage.querySelector("#btnChest").addEventListener("contextmenu", showMenu);
       taskStage.querySelector("#btnChestMenuMobile").addEventListener("click", showMenu);
       taskStage.querySelector("#ctxSilly").addEventListener("click", () => missTask("Hehe, click Open Chest!"));
