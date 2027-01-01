@@ -159,15 +159,19 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
     }
 
     if (currentTask.kind === "rightclick") {
+      const rcItem = currentTask.rcItem || "🧰 Mystery Chest";
+      const rcSilly = currentTask.rcSilly || "🍌 Feed Banana";
+      const rcCorrect = currentTask.rcCorrect || "✨ Open Chest";
+      const cleanCorrect = rcCorrect.replace(/^[^a-zA-Z]+/, "");
       taskStage.innerHTML = `
         <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
           <div style="display:flex;gap:10px;align-items:center;">
-            <button type="button" class="btn btn-gold" id="btnChest" style="font-size:22px;padding:16px 24px;">🧰 Mystery Chest</button>
+            <button type="button" class="btn btn-gold" id="btnChest" style="font-size:22px;padding:16px 24px;">${esc(rcItem)}</button>
             <button type="button" class="btn btn-sm" id="btnChestMenuMobile">⋮ Menu</button>
           </div>
           <div id="ctxMenu" style="display:none;background:#fffdf7;border:3px solid #1b2a4a;border-radius:10px;padding:6px;flex-direction:column;gap:6px;min-width:180px;">
-            <button type="button" class="btn btn-sm" id="ctxSilly">🍌 Feed Banana</button>
-            <button type="button" class="btn btn-primary btn-sm" id="ctxOpen">✨ Open Chest</button>
+            <button type="button" class="btn btn-sm" id="ctxSilly">${esc(rcSilly)}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="ctxOpen">${esc(rcCorrect)}</button>
           </div>
         </div>
       `;
@@ -175,7 +179,7 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
       const showMenu = (e) => { e.preventDefault(); gameAudio.playClick(); menu.style.display = "flex"; };
       taskStage.querySelector("#btnChest").addEventListener("contextmenu", showMenu);
       taskStage.querySelector("#btnChestMenuMobile").addEventListener("click", showMenu);
-      taskStage.querySelector("#ctxSilly").addEventListener("click", () => missTask("Hehe, click Open Chest!"));
+      taskStage.querySelector("#ctxSilly").addEventListener("click", () => missTask(`Hehe, click ${cleanCorrect}!`));
       taskStage.querySelector("#ctxOpen").addEventListener("click", () => completeTask());
       return;
     }
@@ -191,7 +195,7 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
             ${currentTask.zone}<div style="font-size:12px;font-family:var(--font-mono);font-weight:900;">Drop Here!</div>
           </div>
         </div>
-        <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Drag the item onto the drop box (or tap it, then tap the drop box)!</div>
+        <div id="dragHint" style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Drag the item onto the drop box (or tap it, then tap the drop box)!</div>
       `;
       let picked = false;
       let dragging = false;
@@ -201,6 +205,7 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
       let startY = 0;
       const item = taskStage.querySelector("#dragItem");
       const zone = taskStage.querySelector("#dropZone");
+      const dragHint = taskStage.querySelector("#dragHint");
 
       function isOverZone(clientX, clientY) {
         const zr = zone.getBoundingClientRect();
@@ -262,6 +267,12 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
           picked = true;
           gameAudio.playClick();
           item.style.outline = "4px solid #2563eb";
+        } else {
+          gameAudio.playKeyMiss();
+          if (dragHint) {
+            dragHint.textContent = `Almost! Drop the ${currentTask.itemLabel} right inside the ${currentTask.zoneLabel} box!`;
+            dragHint.style.color = "var(--coral)";
+          }
         }
       }
 
@@ -275,10 +286,13 @@ export function renderComputerChaseScreen(rootEl, ctx, levelId, monsterObj, open
       taskStage.innerHTML = `
         <div id="scrollBox" style="height:145px;overflow-y:auto;background:#fff;border:3px solid #1b2a4a;border-radius:10px;padding:12px;text-align:left;font-size:14px;line-height:1.6;">
           <p><strong>${esc(currentTask.scrollTitle || "📜 Welcome to Scroll Mountain!")}</strong></p>
-          <p>Keep scrolling down using your mouse wheel, trackpad, or finger...</p>
+          <p>🖱️ Keep scrolling down using your mouse wheel, trackpad, or finger...</p>
           <p>${esc(currentTask.scrollFact || "🐻 Fun fact: Bears really love hamburgers and honey!")}</p>
-          <p>🚀 Almost there... keep scrolling down!</p>
-          <p>🌈 You're doing great! Just a little farther...</p>
+          <p>🧭 Explorer's Note: Great computer wizards always scroll down to see the whole page!</p>
+          <p>🍔 Snack Check: You're halfway down—keep spinning that scroll wheel!</p>
+          <p>⭐ Pro Tip: You can also drag the scrollbar on the right edge of this box!</p>
+          <p>🚀 Almost there... keep scrolling down just a bit more!</p>
+          <p>🌈 You're doing great! The glowing Escape Link is right below!</p>
           <p style="text-align:center;margin:18px 0 8px;">
             <a href="#escape" id="escapeLink" style="display:inline-block;background:#10b981;color:#fff;font-family:var(--font-mono);font-weight:900;padding:10px 18px;border-radius:10px;text-decoration:underline;border:3px solid #1b2a4a;">
               ${esc(currentTask.scrollLink || "✨ CLICK THIS ESCAPE LINK →")}

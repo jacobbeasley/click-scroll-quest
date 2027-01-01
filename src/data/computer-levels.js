@@ -71,6 +71,15 @@ const DBLCLICK_FOLDERS = [
   "📁 Dino Stickers", "📁 Superhero Plans"
 ];
 
+const RIGHTCLICK_ITEMS = [
+  { item: "🧰 Mystery Chest", silly: "🍌 Feed Banana", correct: "✨ Open Chest" },
+  { item: "🎁 Surprise Gift", silly: "🧦 Hide Socks", correct: "🎀 Unwrap Gift" },
+  { item: "📦 Magic Parcel", silly: "🐸 Tickle Frog", correct: "📬 Open Parcel" },
+  { item: "🏺 Genie Lamp", silly: "🧀 Add Cheese", correct: "✨ Rub Lamp" },
+  { item: "🎒 Hero Pack", silly: "🦆 Pet Duck", correct: "🔑 Unzip Pack" },
+  { item: "📬 Secret Mailbox", silly: "🍕 Mail Pizza", correct: "✉️ Check Mail" }
+];
+
 const DRAG_PAIRS = [
   { item: "🔑", itemLabel: "Golden Key", zone: "🔒", zoneLabel: "Treasure Lock" },
   { item: "🍔", itemLabel: "Cheeseburger", zone: "🍽️", zoneLabel: "Dinner Plate" },
@@ -169,10 +178,16 @@ export function generateComputerTask(levelId) {
   if (effective === "dblclick") {
     const useRight = Math.random() < 0.38;
     if (useRight) {
+      const rc = drawUnique("rightclick", RIGHTCLICK_ITEMS, (x) => x.item);
+      const cleanItem = rc.item.replace(/^[^a-zA-Z]+/, "");
+      const cleanCorrect = rc.correct.replace(/^[^a-zA-Z]+/, "");
       return {
         kind: "rightclick",
-        prompt: "Right-click (or tap 'Menu') on the Mystery Chest, then click 'Open Chest'!",
-        spoken: "Right click on the Mystery Chest and choose Open Chest!"
+        prompt: `Right-click (or tap 'Menu') on the ${cleanItem}, then click '${cleanCorrect}'!`,
+        spoken: `Right click on the ${cleanItem} and choose ${cleanCorrect}!`,
+        rcItem: rc.item,
+        rcSilly: rc.silly,
+        rcCorrect: rc.correct
       };
     }
     const name = drawUnique("dblclick", DBLCLICK_FOLDERS, (x) => x);

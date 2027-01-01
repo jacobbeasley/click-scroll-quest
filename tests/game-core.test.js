@@ -48,3 +48,16 @@ test("profile & Hall of Fame storage", () => {
   addHallOfFameEntry({ name: "Boaz", heroId: "boaz", stars: 18, levelReached: 7, levelName: "Computer Wizard Castle", outcome: "victory" }, mem);
   assert.equal(loadState(mem).hallOfFame[0].stars, 18);
 });
+
+test("right-click tasks cycle across 6 varied items with unique silly and correct actions", () => {
+  const seen = new Set();
+  for (let i = 0; i < 120; i++) {
+    const task = generateComputerTask("dblclick");
+    if (task.kind === "rightclick") {
+      assert.ok(task.rcItem && task.rcSilly && task.rcCorrect);
+      assert.notEqual(task.rcSilly, task.rcCorrect);
+      seen.add(task.rcItem);
+    }
+  }
+  assert.equal(seen.size, 6, `Expected 6 varied right-click items, got ${seen.size}`);
+});
